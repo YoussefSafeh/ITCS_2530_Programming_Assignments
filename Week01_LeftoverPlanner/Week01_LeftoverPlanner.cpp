@@ -1,6 +1,6 @@
 // Name:        Youssef Safeh
 // Course:      ITCS 2530 - C++ Programming
-//Assignment:  Week 06 Programming Assignment
+//Assignment:  Week 07 Programming Assignment
 // Program:     Leftover Rescue Planner
 // Description: Asks about the user's cooking habits, checks every answer for
 //              invalid input, and estimates how much money is lost to wasted
@@ -32,6 +32,16 @@ enum WasteLevel
 };
 
 
+// ===================== Week 07: Structure =====================
+struct FoodWasteSession
+{
+    int weekNumber;
+    double moneyWasted;
+    double groceryBudget;
+    int wastePercentage;
+};
+
+
 // ===================== Week 06: Function Prototypes =====================
 void displayBanner(int tableWidth);
 void setConsoleColor(int colorCode);
@@ -51,6 +61,16 @@ void fillWasteAmounts(double weeklyWasteAmounts[], int numberOfWeeks,
 
 double calculateTotalWaste(const double weeklyWasteAmounts[], int numberOfWeeks);
 double calculateAverageWaste(const double weeklyWasteAmounts[], int numberOfWeeks);
+
+
+
+void fillFoodWasteSessions(FoodWasteSession sessions[],
+    const double weeklyWasteAmounts[], int numberOfWeeks,
+    double weeklyGroceryBudget, int wastePercent);
+
+void displayFoodWasteSessions(ostream& output,
+    const FoodWasteSession sessions[], int numberOfWeeks);
+
 
 void calculateWaste(double weeklyGroceryBudget, int wastePercent,
     double& weeklyWasteCost, double& monthlyWasteCost,
@@ -72,7 +92,7 @@ void displayReport(ostream& output, int labelWidth, int moneyWidth,
     const string& favoriteDish, const string& spoiledIngredient,
     int wastePercent, WasteLevel wasteLevel, const string& wasteAdvice,
     const double weeklyWasteAmounts[], double totalArrayWaste,
-    double averageArrayWaste);
+    double averageArrayWaste, const FoodWasteSession sessions[]);
 
 void saveReport(int labelWidth, int moneyWidth, int tableWidth,
     int numberOfWeeks, int projectionWeeks,
@@ -83,7 +103,7 @@ void saveReport(int labelWidth, int moneyWidth, int tableWidth,
     const string& favoriteDish, const string& spoiledIngredient,
     int wastePercent, WasteLevel wasteLevel, const string& wasteAdvice,
     const double weeklyWasteAmounts[], double totalArrayWaste,
-    double averageArrayWaste);
+    double averageArrayWaste, const FoodWasteSession sessions[]);
 
 int displayMenu(int exitChoice);
 
@@ -163,6 +183,8 @@ int main()
 
     double weeklyWasteAmounts[NUMBER_OF_WEEKS] = { 0.0 };
 
+    // Week 07: local array of structures
+    FoodWasteSession weeklySessions[NUMBER_OF_WEEKS];
     double totalArrayWaste = 0.0;
     double averageArrayWaste = 0.0;
 
@@ -213,6 +235,11 @@ int main()
     averageArrayWaste = calculateAverageWaste(
         weeklyWasteAmounts, NUMBER_OF_WEEKS);
 
+    // ===================== Week 07: Fill Struct Array =====================
+    fillFoodWasteSessions(weeklySessions, weeklyWasteAmounts,
+        NUMBER_OF_WEEKS, weeklyGroceryBudget, wastePercent);
+
+
     // ===================== Display Report =====================
 
     displayReport(cout, LABEL_WIDTH, MONEY_WIDTH, TABLE_WIDTH,
@@ -222,7 +249,7 @@ int main()
         weeklySavings, monthlySavings, yearlySavings,
         favoriteDish, spoiledIngredient, wastePercent,
         wasteLevel, wasteAdvice, weeklyWasteAmounts,
-        totalArrayWaste, averageArrayWaste);
+        totalArrayWaste, averageArrayWaste, weeklySessions);
 
     // ===================== Save Report =====================
 
@@ -233,7 +260,7 @@ int main()
         weeklySavings, monthlySavings, yearlySavings,
         favoriteDish, spoiledIngredient, wastePercent,
         wasteLevel, wasteAdvice, weeklyWasteAmounts,
-        totalArrayWaste, averageArrayWaste);
+        totalArrayWaste, averageArrayWaste, weeklySessions);
 
     setConsoleColor(10);
     cout << "\nYour report was also saved to report.txt\n";
@@ -474,6 +501,52 @@ double calculateAverageWaste(const double weeklyWasteAmounts[], int numberOfWeek
 }
 
 
+// Fills each FoodWasteSession structure with one week's information.
+void fillFoodWasteSessions(FoodWasteSession sessions[],
+    const double weeklyWasteAmounts[], int numberOfWeeks,
+    double weeklyGroceryBudget, int wastePercent)
+{
+    for (int i = 0; i < numberOfWeeks; i++)
+    {
+        sessions[i].weekNumber = i + 1;
+        sessions[i].moneyWasted = weeklyWasteAmounts[i];
+        sessions[i].groceryBudget = weeklyGroceryBudget;
+        sessions[i].wastePercentage = wastePercent;
+    }
+}
+
+
+// Uses the struct array to display each week's stored information.
+void displayFoodWasteSessions(ostream& output,
+    const FoodWasteSession sessions[], int numberOfWeeks)
+{
+    const int WEEK_WIDTH = 10;
+    const int MONEY_WIDTH = 18;
+    const int PERCENT_WIDTH = 18;
+
+    output << "\nWEEKLY FOOD WASTE SESSION DETAILS\n";
+    output << left << setw(WEEK_WIDTH) << "Week"
+        << right << setw(MONEY_WIDTH) << "Money Wasted"
+        << setw(MONEY_WIDTH) << "Grocery Budget"
+        << setw(PERCENT_WIDTH) << "Waste Percent" << '\n';
+
+    output << setfill('-')
+        << setw(WEEK_WIDTH + MONEY_WIDTH * 2 + PERCENT_WIDTH) << ""
+        << setfill(' ') << '\n';
+
+    for (int i = 0; i < numberOfWeeks; i++)
+    {
+        output << left << setw(WEEK_WIDTH) << sessions[i].weekNumber
+            << right << setw(MONEY_WIDTH) << sessions[i].moneyWasted
+            << setw(MONEY_WIDTH) << sessions[i].groceryBudget
+            << setw(PERCENT_WIDTH) << sessions[i].wastePercentage
+            << "%" << '\n';
+    }
+}
+
+
+
+
 // Calculates weekly, monthly, and yearly grocery waste and savings.
 
 void calculateWaste(double weeklyGroceryBudget, int wastePercent,
@@ -573,7 +646,7 @@ void displayReport(ostream& output, int labelWidth, int moneyWidth,
     const string& favoriteDish, const string& spoiledIngredient,
     int wastePercent, WasteLevel wasteLevel, const string& wasteAdvice,
     const double weeklyWasteAmounts[], double totalArrayWaste,
-    double averageArrayWaste)
+    double averageArrayWaste, const FoodWasteSession sessions[])
 {
     output << fixed << setprecision(2);
 
@@ -647,6 +720,9 @@ void displayReport(ostream& output, int labelWidth, int moneyWidth,
     output << "Average weekly waste: $"
         << averageArrayWaste << '\n';
 
+    // ===================== Week 07: Struct Array Summary =====================
+    displayFoodWasteSessions(output, sessions, numberOfWeeks);
+
     // ===================== Week 04: Running Totals =====================
 
     output << '\n' << projectionWeeks
@@ -717,7 +793,7 @@ void saveReport(int labelWidth, int moneyWidth, int tableWidth,
     const string& favoriteDish, const string& spoiledIngredient,
     int wastePercent, WasteLevel wasteLevel, const string& wasteAdvice,
     const double weeklyWasteAmounts[], double totalArrayWaste,
-    double averageArrayWaste)
+    double averageArrayWaste, const FoodWasteSession sessions[])
 {
     ofstream reportFile("report.txt");
 
@@ -730,7 +806,7 @@ void saveReport(int labelWidth, int moneyWidth, int tableWidth,
             weeklySavings, monthlySavings, yearlySavings,
             favoriteDish, spoiledIngredient, wastePercent,
             wasteLevel, wasteAdvice, weeklyWasteAmounts,
-            totalArrayWaste, averageArrayWaste);
+            totalArrayWaste, averageArrayWaste, sessions);
 
         reportFile.close();
     }
